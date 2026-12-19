@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { Link } from "react-router-dom";
 import "./DemoChatbot.css";
 
 export default function GuestChatbot() {
@@ -11,7 +12,7 @@ export default function GuestChatbot() {
   useEffect(() => {
     const welcomeMsg = {
       sender: "bot",
-      text: "Welcome! You are now in the Guest Chatbot. How can I assist you today?",
+      text: "Hi! I'm Gem AI. Ask me anything about Gem Kids Academy, like where our centres are, holiday camp dates, programs or how to book a free assessment.",
       links: [],
     };
     setMessages([welcomeMsg]);
@@ -22,36 +23,27 @@ export default function GuestChatbot() {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isWaiting]);
 
-  // Parse **bold** text
-  const parseBoldText = (text) => {
-    const regex = /\*\*(.+?)\*\*/g;
-    const parts = [];
-    let lastIndex = 0;
-    let match;
-    while ((match = regex.exec(text)) !== null) {
-      if (match.index > lastIndex) {
-        parts.push(<span key={lastIndex}>{text.slice(lastIndex, match.index)}</span>);
-      }
-      parts.push(<strong key={match.index}>{match[1]}</strong>);
-      lastIndex = match.index + match[0].length;
-    }
-    if (lastIndex < text.length) {
-      parts.push(<span key={lastIndex}>{text.slice(lastIndex)}</span>);
-    }
-    return parts;
-  };
-
-  // Parse bold text and URLs
+  // Escape HTML, then turn **bold**, [text](url) and bare URLs into markup.
   const formatMessageWithLinks = (text) => {
     if (!text) return "";
 
-    let formatted = text.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
-    formatted = formatted.replace(
-      /(https?:\/\/[^\s]+)/g,
-      '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'
-    );
+    const escaped = text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
 
-    return formatted;
+    const link = (url, label) =>
+      `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+
+    return escaped
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(
+        /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g,
+        (match, label, mdUrl, bareUrl) =>
+          mdUrl ? link(mdUrl, label) : link(bareUrl, bareUrl)
+      )
+      .replace(/\n/g, "<br />");
   };
 
   // Handle submit
@@ -174,6 +166,19 @@ export default function GuestChatbot() {
             />
           </div>
           <span style={{ color: "#fff", fontWeight: "bold" }}>Gem AI</span>
+          <Link
+            to="/login"
+            style={{
+              marginLeft: "auto",
+              color: "#fff",
+              fontSize: "0.85rem",
+              fontWeight: 500,
+              textDecoration: "underline",
+              whiteSpace: "nowrap",
+            }}
+          >
+            Existing member? Log in
+          </Link>
         </div>
 
         <div className="chat-messages">

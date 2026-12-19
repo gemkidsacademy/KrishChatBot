@@ -438,7 +438,7 @@ console.log("loginMode =", loginMode);
 
       <button
         type="button"
-        onClick={() => navigate("/guest-chatbot")}
+        onClick={() => navigate("/")}
         style={{
           ...styles.button,
           ...styles.mButton,
@@ -458,7 +458,7 @@ console.log("loginMode =", loginMode);
 
 // ----------------- Private Route -----------------
 const PrivateRoute = ({ isLoggedIn, children }) => {
-  return isLoggedIn ? children : <Navigate to="/" replace />;
+  return isLoggedIn ? children : <Navigate to="/login" replace />;
 };
 
 // ----------------- Main App -----------------
@@ -474,8 +474,11 @@ function App() {
   return (
     <Router>
       <Routes>
+        {/* Public guest chat is the home page; members log in at /login */}
+        <Route path="/" element={<GuestChatbot />} />
+
         <Route
-        path="/"
+        path="/login"
         element={
           <LoginPage
             setIsLoggedIn={setIsLoggedIn}

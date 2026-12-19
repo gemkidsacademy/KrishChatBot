@@ -141,7 +141,7 @@ export default function DemoChatbot({ doctorData }) {
       .padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
   };
 
-  if (!doctorData?.name) return <Navigate to="/" replace />;
+  if (!doctorData?.name) return <Navigate to="/login" replace />;
 
   // ------------------ Helpers ------------------
   const parseBoldText = (text) => {
