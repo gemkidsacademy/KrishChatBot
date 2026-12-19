@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { withAccessToken } from "../authToken";
 
 export default function StudentPdfViewer() {
   const [searchParams] = useSearchParams();
@@ -68,9 +69,10 @@ export default function StudentPdfViewer() {
   }, [studentId, fileId, server]);
 
   const imageUrl = useMemo(() => {
-    return `${server}/student-pdf-page?student_id=${encodeURIComponent(
+    // <img> cannot send headers, so the login token goes in the address.
+    return withAccessToken(`${server}/student-pdf-page?student_id=${encodeURIComponent(
       studentId
-    )}&file_id=${encodeURIComponent(fileId)}&page=${currentPage}`;
+    )}&file_id=${encodeURIComponent(fileId)}&page=${currentPage}`);
   }, [server, studentId, fileId, currentPage]);
 
   const goToPage = (pageNumber) => {
