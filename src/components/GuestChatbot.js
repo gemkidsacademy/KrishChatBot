@@ -8,6 +8,15 @@ export default function GuestChatbot() {
   const [isWaiting, setIsWaiting] = useState(false);
   const chatEndRef = useRef(null);
 
+  // True when shown inside another site (the website's chat widget iframe).
+  const isEmbedded = (() => {
+    try {
+      return window.self !== window.top;
+    } catch (e) {
+      return true; // cross-origin parent blocks access, so we are embedded
+    }
+  })();
+
   // Welcome message on first render
   useEffect(() => {
     const welcomeMsg = {
@@ -138,48 +147,72 @@ export default function GuestChatbot() {
       <div className="bg-img bg-img-4"></div>
 
       <div className="chat-box">
-        <div
-          className="chat-header"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "flex-start",
-            gap: "8px",
-            background: "linear-gradient(to right, #EC5125, #f97316)",
-            padding: "0.75rem 1rem",
-          }}
-        >
+        {isEmbedded ? (
+          // Inside the website's chat widget, which has its own header:
+          // show only a slim member login line.
           <div
             style={{
-              backgroundColor: "#fff",
-              borderRadius: "50%",
-              padding: "4px",
+              display: "flex",
+              justifyContent: "flex-end",
+              padding: "6px 12px",
+              borderBottom: "1px solid #f3e1d8",
+              background: "#fff",
+              flexShrink: 0,
+            }}
+          >
+            <a
+              href="/login"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "#EC5125", fontSize: "0.85rem", fontWeight: 500 }}
+            >
+              Existing member? Log in
+            </a>
+          </div>
+        ) : (
+          <div
+            className="chat-header"
+            style={{
               display: "flex",
               alignItems: "center",
-              justifyContent: "center",
+              justifyContent: "flex-start",
+              gap: "8px",
+              background: "linear-gradient(to right, #EC5125, #f97316)",
+              padding: "0.75rem 1rem",
             }}
           >
-            <img
-              src="https://gemkidsacademy.com.au/wp-content/uploads/2024/11/Frame-1707478212.svg"
-              alt="Gem Kids Logo"
-              style={{ width: "24px", height: "24px" }}
-            />
+            <div
+              style={{
+                backgroundColor: "#fff",
+                borderRadius: "50%",
+                padding: "4px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <img
+                src="https://gemkidsacademy.com.au/wp-content/uploads/2024/11/Frame-1707478212.svg"
+                alt="Gem Kids Logo"
+                style={{ width: "24px", height: "24px" }}
+              />
+            </div>
+            <span style={{ color: "#fff", fontWeight: "bold" }}>Gem AI</span>
+            <Link
+              to="/login"
+              style={{
+                marginLeft: "auto",
+                color: "#fff",
+                fontSize: "0.85rem",
+                fontWeight: 500,
+                textDecoration: "underline",
+                whiteSpace: "nowrap",
+              }}
+            >
+              Existing member? Log in
+            </Link>
           </div>
-          <span style={{ color: "#fff", fontWeight: "bold" }}>Gem AI</span>
-          <Link
-            to="/login"
-            style={{
-              marginLeft: "auto",
-              color: "#fff",
-              fontSize: "0.85rem",
-              fontWeight: 500,
-              textDecoration: "underline",
-              whiteSpace: "nowrap",
-            }}
-          >
-            Existing member? Log in
-          </Link>
-        </div>
+        )}
 
         <div className="chat-messages">
           {messages.map((msg, idx) => (
