@@ -39,8 +39,8 @@ test("shows the page when the booklet opens", async () => {
 
 test.each([
   [401, /log in again/],
-  [403, /isn't available for your current class and term/],
-  [404, /isn't available for your current class and term/],
+  [403, /isn't available for your class and year/],
+  [404, /isn't available for your class and year/],
   [500, /couldn't load this booklet/],
 ])("explains a %s instead of showing a broken page", async (status, message) => {
   backendAnswers(status);
