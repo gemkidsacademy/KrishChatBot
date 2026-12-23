@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { deviceTimeZone } from "../utils/deviceTimeZone";
 import "./DemoChatbot.css";
 
 export default function GuestChatbot() {
@@ -93,6 +94,7 @@ export default function GuestChatbot() {
         body: JSON.stringify({
           query: userInput,
           context: contextMessages,
+          time_zone: deviceTimeZone(),
         }),
       });
 
