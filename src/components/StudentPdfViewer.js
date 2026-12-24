@@ -2,6 +2,18 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { withAccessToken } from "../authToken";
 
+const LOAD_PROBLEM =
+  "Sorry, we couldn't load this booklet. Please refresh the page to try again.";
+
+// What to tell the student when the backend won't hand over the booklet.
+const problemForStatus = (status) => {
+  if (status === 401) return "Please log in again to open this booklet.";
+  if (status === 403 || status === 404) {
+    return "This booklet isn't available for your class and year. Please ask your teacher if you need it.";
+  }
+  return LOAD_PROBLEM;
+};
+
 export default function StudentPdfViewer() {
   const [searchParams] = useSearchParams();
 
@@ -32,11 +44,13 @@ export default function StudentPdfViewer() {
   const [currentSearchResultIndex, setCurrentSearchResultIndex] = useState(0);
   const [isSearching, setIsSearching] = useState(false);
   const [searchError, setSearchError] = useState("");
+  const [problem, setProblem] = useState("");
   const pdfViewerRef = useRef(null);
 
   // Step 1: fetch total pages from backend
   useEffect(() => {
     async function fetchPdfMeta() {
+      setProblem("");
       try {
         const res = await fetch(
           `${server}/student-pdf-meta?student_id=${encodeURIComponent(
@@ -45,7 +59,9 @@ export default function StudentPdfViewer() {
         );
 
         if (!res.ok) {
-          throw new Error(`Failed to fetch PDF meta: ${res.status}`);
+          console.error(`Failed to fetch PDF meta: ${res.status}`);
+          setProblem(problemForStatus(res.status));
+          return;
         }
 
         const data = await res.json();
@@ -59,7 +75,7 @@ export default function StudentPdfViewer() {
         });
       } catch (err) {
         console.error(err);
-        setTotalPages(1);
+        setProblem(LOAD_PROBLEM);
       }
     }
 
@@ -195,6 +211,21 @@ const goToNextSearchResult = () => {
 
       
 
+{problem ? (
+  <div
+    role="alert"
+    style={{
+      padding: "40px 24px",
+      textAlign: "center",
+      fontSize: "18px",
+      lineHeight: 1.6,
+      color: "#374151",
+    }}
+  >
+    {problem}
+  </div>
+) : (
+<>
         {/* Controls + Search */}
 <div
   style={{
@@ -447,6 +478,7 @@ const goToNextSearchResult = () => {
         >
           <img
             src={imageUrl}
+            onError={() => setProblem(LOAD_PROBLEM)}
             alt={`Booklet page ${currentPage}`}
             style={{
               display: "block",
@@ -457,6 +489,8 @@ const goToNextSearchResult = () => {
             }}
           />
         </div>
+</>
+)}
       </div>
     </div>
   );
