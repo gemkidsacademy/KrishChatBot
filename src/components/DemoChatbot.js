@@ -3,6 +3,7 @@ import { Navigate } from "react-router-dom";
 import "./DemoChatbot.css";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import LockedBooklets from "./LockedBooklets";
 
 export default function DemoChatbot({ doctorData }) {
   const [messages, setMessages] = useState([]);
@@ -229,6 +230,7 @@ export default function DemoChatbot({ doctorData }) {
         name: data.source_name || "Gem AI",
         links: Array.isArray(data.links) ? data.links : [],
         pdfs: Array.isArray(data.pdfs) ? data.pdfs : [],
+        lockedPdfs: Array.isArray(data.locked_pdfs) ? data.locked_pdfs : [],
 
         // NEW
         messageId: data.message_id,
@@ -700,6 +702,9 @@ export default function DemoChatbot({ doctorData }) {
                 </div>
               )
             )}
+          {msg.lockedPdfs?.length > 0 && (
+            <LockedBooklets booklets={msg.lockedPdfs} server={server} />
+          )}
         </>
       )}
     </>
