@@ -9,7 +9,7 @@ const LOAD_PROBLEM =
 const problemForStatus = (status) => {
   if (status === 401) return "Please log in again to open this booklet.";
   if (status === 403 || status === 404) {
-    return "This booklet isn't available for your class and year. Please ask your teacher if you need it.";
+    return "This booklet can't be opened because it isn't one of your current term's booklets. You can still ask the chatbot questions about it.";
   }
   return LOAD_PROBLEM;
 };
