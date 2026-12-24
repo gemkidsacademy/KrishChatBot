@@ -1,5 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { saveAccessToken } from "./authToken";
+import { listenForPortalLogin } from "./portalLogin";
 
 function TeacherLoginPage({
   setIsLoggedIn,
@@ -17,6 +19,32 @@ function TeacherLoginPage({
     process.env.NODE_ENV === "development"
       ? "http://localhost:8000"
       : "https://krishbackend-production-9603.up.railway.app";
+
+  // Teachers who come from the Gem AI portal are already logged in there
+  useEffect(
+    () =>
+      listenForPortalLogin(async (token) => {
+        setIsLoggingIn(true);
+        try {
+          const res = await fetch(`${server}/teacher-session`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (!res.ok) throw new Error(`Portal login refused: ${res.status}`);
+
+          const data = await res.json();
+          saveAccessToken(token);
+          setDoctorData(data.user);
+          setIsLoggedIn(true);
+          setSessionToken(null);
+          navigate("/ChatBot");
+        } catch (err) {
+          console.error(err);
+          setError("Please log in with your teacher ID and password.");
+          setIsLoggingIn(false);
+        }
+      }),
+    [server, navigate, setDoctorData, setIsLoggedIn, setSessionToken]
+  );
 
   const handleTeacherLogin = async (e) => {
     e.preventDefault();
