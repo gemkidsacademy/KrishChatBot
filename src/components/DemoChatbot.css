@@ -526,3 +526,32 @@ html, body {
 .bot-markdown {
     line-height: 1.6;
 }
+/* Booklets a teacher can ask their centre admin for */
+.locked-booklet {
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #f9fafb;
+}
+
+.locked-booklet-name {
+  margin-bottom: 6px;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.request-access-btn {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  background: rgb(0, 112, 160);
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.request-access-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
