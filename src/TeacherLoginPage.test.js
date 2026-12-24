@@ -61,12 +61,16 @@ afterEach(() => {
 
 test("logs in a teacher who comes from the portal", async () => {
   openPage();
+  // The login form must not flash up before the chatbot opens
+  expect(screen.getByText("Opening Gem AI…")).toBeInTheDocument();
+  expect(screen.queryByText("Teacher Login")).toBeNull();
   expect(portal.postMessage).toHaveBeenCalledWith({ type: "gemkids-chatbot-ready" }, "*");
   await portalSends(PORTAL);
   await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("/ChatBot"));
   expect(global.fetch.mock.calls[0][1].headers.Authorization).toBe("Bearer a.b.c");
   expect(setDoctorData).toHaveBeenCalledWith(teacher);
   expect(getAccessToken()).toBe("a.b.c");
+  expect(screen.queryByText("Teacher Login")).toBeNull();
 });
 
 test("ignores a login sent by any other website or window", async () => {
@@ -83,4 +87,37 @@ test("falls back to the login form when the login is refused", async () => {
   expect(screen.getByRole("button", { name: "Login" })).toBeEnabled();
   expect(getAccessToken()).toBeNull();
   expect(mockNavigate).not.toHaveBeenCalled();
+});
+
+test("shows the login form at once when opened directly", () => {
+  window.opener = null;
+  openPage();
+  expect(screen.getByText("Teacher Login")).toBeInTheDocument();
+});
+
+test("shows the login form when the portal doesn't answer", () => {
+  jest.useFakeTimers();
+  try {
+    openPage();
+    expect(screen.queryByText("Teacher Login")).toBeNull();
+    act(() => jest.advanceTimersByTime(1500));
+    expect(screen.getByText("Teacher Login")).toBeInTheDocument();
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+test("shows the login form when checking the login takes too long", async () => {
+  jest.useFakeTimers();
+  try {
+    openPage();
+    global.fetch = jest.fn(() => new Promise(() => {}));
+    await portalSends(PORTAL);
+    act(() => jest.advanceTimersByTime(9000));
+    expect(screen.queryByText("Teacher Login")).toBeNull();
+    act(() => jest.advanceTimersByTime(1000));
+    expect(screen.getByText("Teacher Login")).toBeInTheDocument();
+  } finally {
+    jest.useRealTimers();
+  }
 });

@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { saveAccessToken } from "./authToken";
-import { listenForPortalLogin } from "./portalLogin";
+import OpeningScreen from "./OpeningScreen";
+import { usePortalLogin } from "./portalLogin";
 
 function TeacherLoginPage({
   setIsLoggedIn,
@@ -21,30 +22,26 @@ function TeacherLoginPage({
       : "https://krishbackend-production-9603.up.railway.app";
 
   // Teachers who come from the Gem AI portal are already logged in there
-  useEffect(
-    () =>
-      listenForPortalLogin(async (token) => {
-        setIsLoggingIn(true);
-        try {
-          const res = await fetch(`${server}/teacher-session`, {
-            headers: { Authorization: `Bearer ${token}` },
-          });
-          if (!res.ok) throw new Error(`Portal login refused: ${res.status}`);
+  const isOpening = usePortalLogin(async (token) => {
+    try {
+      const res = await fetch(`${server}/teacher-session`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error(`Portal login refused: ${res.status}`);
 
-          const data = await res.json();
-          saveAccessToken(token);
-          setDoctorData(data.user);
-          setIsLoggedIn(true);
-          setSessionToken(null);
-          navigate("/ChatBot");
-        } catch (err) {
-          console.error(err);
-          setError("Please log in with your teacher ID and password.");
-          setIsLoggingIn(false);
-        }
-      }),
-    [server, navigate, setDoctorData, setIsLoggedIn, setSessionToken]
-  );
+      const data = await res.json();
+      saveAccessToken(token);
+      setDoctorData(data.user);
+      setIsLoggedIn(true);
+      setSessionToken(null);
+      navigate("/ChatBot");
+      return true;
+    } catch (err) {
+      console.error(err);
+      setError("Please log in with your teacher ID and password.");
+      return false;
+    }
+  });
 
   const handleTeacherLogin = async (e) => {
     e.preventDefault();
@@ -101,6 +98,8 @@ function TeacherLoginPage({
       setIsLoggingIn(false);
     }
   };
+
+  if (isOpening) return <OpeningScreen>Opening Gem AI…</OpeningScreen>;
 
   return (
     <div style={styles.container}>
